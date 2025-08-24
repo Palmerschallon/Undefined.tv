@@ -1,303 +1,354 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>UNDEFINED — scrambled transmission</title>
-<meta name="theme-color" content="#000"/>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>UNDEFINED — the sitcom you almost see</title>
+<meta name="description" content="A scrambled late-night broadcast that stitches itself in your head.">
 <style>
   :root{
-    --ink:#e8e9ed; --muted:#9aa0aa; --accent:#00ff88;
-    --bg:#000; --glass:rgba(255,255,255,.04); --edge:#1b1e25;
+    --bg:#0a0b0f; --ink:#e8e9ed; --muted:#9aa0ae;
+    --edge:#1b1e27; --accent:#00ff88; --warn:#ff5a6b;
   }
   *{box-sizing:border-box}
-  html,body{height:100%;margin:0;background:#000;color:var(--ink);font:14px/1.45 ui-monospace,Menlo,Consolas}
-  .wrap{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
-  header,footer{background:#050607;border-top:1px solid #0a0c10;border-bottom:1px solid #0a0c10}
-  header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
-  .brand{display:flex;align-items:center;gap:10px}
-  .led{width:8px;height:8px;border-radius:50%;background:#262a33;box-shadow:0 0 0 2px #111 inset}
-  .led.lock{background:var(--accent);box-shadow:0 0 8px var(--accent),0 0 0 2px #0a2218 inset}
-  .panel{display:flex;align-items:center;gap:12px}
-  .freq{font-weight:700; letter-spacing:.03em}
-  .muted{color:var(--muted)}
-  .stage{position:relative;overflow:hidden;background:#000;border-top:1px solid #0a0c10;border-bottom:1px solid #0a0c10}
-  #tv{position:absolute;inset:0}
-  #scanlines{position:absolute;inset:-2px;pointer-events:none;mix-blend-mode:soft-light;opacity:.35}
-  #ghost{position:absolute;inset:6%;filter:contrast(1.1) saturate(.9) blur(.6px) drop-shadow(0 0 8px rgba(0,255,136,.06));
-         opacity:0;transition:opacity .2s ease; background-position:center; background-repeat:no-repeat; background-size:cover; border-radius:6px}
-  .glass{position:absolute;inset:0;pointer-events:none;background:
-         radial-gradient(ellipse at 50% -20%, rgba(255,255,255,.08), transparent 45%);}
-  .tuner{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px}
-  .dial{appearance:none;width:100%;height:34px;border-radius:18px;background:#0a0c10;border:1px solid #171a21;position:relative}
-  .dial::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:#1c1f28;border:2px solid #2b3040;box-shadow:0 0 0 2px #000 inset,0 0 16px rgba(0,255,136,.15);cursor:pointer}
-  .dial::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#1c1f28;border:2px solid #2b3040;box-shadow:0 0 0 2px #000 inset,0 0 16px rgba(0,255,136,.15);cursor:pointer}
-  .hint{font-size:12px;color:var(--muted)}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--edge);border-radius:999px;padding:6px 10px;font-size:12px}
-  .cta{display:flex;gap:8px;flex-wrap:wrap}
-  .btn{border:1px solid var(--edge);background:#0a0d12;color:var(--ink);padding:8px 10px;border-radius:8px;text-decoration:none;cursor:pointer}
-  .btn:hover{border-color:#223}
-  .soft{opacity:.8}
-  .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0c0f16;border:1px solid #1a2130;border-radius:10px;padding:8px 12px;font-size:12px;opacity:0;transition:.25s;pointer-events:none}
-  .toast.show{opacity:1}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(1200px 600px at 70% -10%, #131421 0%, #0b0c12 60%);
+       color:var(--ink); font:14px/1.4 ui-sans-serif,system-ui,Inter,Segoe UI,Arial}
+  .frame{max-width:980px;margin:0 auto;padding:16px}
+  /* TV shell */
+  .tv{
+    background:#0e1017;border:2px solid #22273a;border-radius:14px;
+    padding:14px; box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 0 70px rgba(0,0,0,.3);
+    position:relative;
+  }
+  .bezel{
+    background:linear-gradient(180deg,#0f111a,#0b0d14);
+    border:1px solid #23273a; border-radius:10px; padding:10px;
+    position:relative; overflow:hidden;
+  }
+  canvas#screen{width:100%;height:56vw;max-height:520px;display:block;
+    background:#000; border-radius:6px; image-rendering:pixelated}
+  /* Glass glare */
+  .glare{pointer-events:none; position:absolute; inset:10px; border-radius:6px;
+    background:linear-gradient(120deg, rgba(255,255,255,.06), transparent 40%);}
+  /* Status + controls row */
+  .row{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:10px}
+  .left, .right{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .pill{border:1px solid var(--edge); color:var(--muted);
+        padding:6px 9px; border-radius:999px; font-size:12px}
+  button, .btn{
+    background:#141827; color:var(--ink); border:1px solid #2a2f45; border-radius:8px;
+    padding:8px 10px; cursor:pointer; font-size:13px
+  }
+  button:hover,.btn:hover{background:#192036}
+  .btn.accent{background:var(--accent); color:#031; border-color:#0c5}
+  .slim{font-size:12px;color:var(--muted)}
+  .caption{
+    position:absolute; left:0; right:0; bottom:20px;
+    text-align:center; font-size:16px; letter-spacing:.2px; color:#f5f6fc;
+    text-shadow:0 0 6px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8);
+    opacity:0; transition:opacity .15s;
+    pointer-events:none; padding:0 16px;
+  }
+  .caption.show{opacity:1}
+  .ccbg{position:absolute; left:12px; right:12px; bottom:14px; height:34px; border-radius:6px;
+    background:linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,.35)); filter:blur(2px); opacity:.85}
+  /* Submit line */
+  .submit{
+    margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap
+  }
+  .submit input{
+    flex:1; min-width:200px; background:#0f1220; border:1px solid #272b40; color:var(--ink);
+    padding:10px 12px; border-radius:8px; outline:none
+  }
+  small.note{color:var(--muted)}
+  /* Mobile tweaks */
   @media (max-width:640px){
-    header .panel{gap:8px}
-    .hint{display:none}
-    #ghost{inset:8%}
+    canvas#screen{height:62vh}
+    .caption{font-size:14px}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div id="lockLed" class="led"></div>
-      <div><strong>UNDEFINED</strong> <span class="muted">— scrambled transmission</span></div>
+<div class="frame">
+  <div class="tv">
+    <div class="bezel">
+      <canvas id="screen"></canvas>
+      <div class="glare"></div>
+      <div id="ccbg" class="ccbg" style="display:none"></div>
+      <div id="caption" class="caption"></div>
     </div>
-    <div class="panel">
-      <div class="chip"><span class="muted">FREQ</span> <span id="freq" class="freq">000.0</span></div>
-      <div id="nearMsg" class="muted"></div>
-    </div>
-  </header>
 
-  <div class="stage" id="stage">
-    <canvas id="tv"></canvas>
-    <canvas id="scanlines"></canvas>
-    <div id="ghost" aria-hidden="true"></div>
-    <div class="glass"></div>
-  </div>
-
-  <div class="tuner">
-    <div class="hint">tune</div>
-    <input id="dial" class="dial" type="range" min="0" max="1000" value="137" step="1" />
-    <div class="cta">
-      <button id="audioBtn" class="btn">▶ audio</button>
-      <button id="luckyBtn" class="btn soft">random</button>
-    </div>
-  </div>
-
-  <footer>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">
-      <div class="muted">static resolves near signal • pause ~2s to jump</div>
-      <div class="cta">
-        <a class="btn soft" href="https://glitchantenna.tv" target="_blank" rel="noopener">glitchantenna</a>
-        <a class="btn soft" href="https://enigmafeed.tv" target="_blank" rel="noopener">enigmafeed</a>
+    <div class="row">
+      <div class="left">
+        <button id="power" class="btn accent">▶ Start Broadcast</button>
+        <button id="mute" class="btn">🔈 Audio</button>
+        <span id="sig" class="pill">Signal: —%</span>
+        <span id="mode" class="pill">Ghost: off</span>
+      </div>
+      <div class="right slim">
+        UNDEFINED — the sitcom you almost see
       </div>
     </div>
-  </footer>
+
+    <div class="submit">
+      <input id="userLine" maxlength="120" placeholder="Add a closed-caption fragment (optional)…">
+      <button id="send" class="btn">Add line</button>
+      <small class="note">Fragments may flicker as captions later.</small>
+    </div>
+  </div>
 </div>
 
-<!-- audio -->
-<audio id="hiss" loop preload="auto">
-  <source src="https://upload.wikimedia.org/wikipedia/commons/8/84/White-noise-sound-20sec-mono.ogg" type="audio/ogg">
-</audio>
-<audio id="lockTone" preload="auto">
-  <source src="https://upload.wikimedia.org/wikipedia/commons/c/c8/500hz.ogg" type="audio/ogg">
-</audio>
-
-<div id="toast" class="toast"></div>
-
 <script>
-/* ======= CHANNELS (edit these) ======= */
-const CHANNELS = [
-  // center: 0..1000
-  { name: "GLITCH ANTENNA", center: 142, url: "https://glitchantenna.tv",
-    preview: "https://glitchantenna.tv/og.jpg" },
-  { name: "ENIGMA FEED", center: 426, url: "https://enigmafeed.tv",
-    preview: "https://enigmafeed.tv/og.jpg" },
-  { name: "ENDLESS HORSE", center: 680, url: "http://endless.horse/",
-    preview: "https://upload.wikimedia.org/wikipedia/commons/6/6e/CRT_testcard_F.svg" },
-  { name: "HTTP.CAT", center: 815, url: "https://http.cat/",
-    preview: "https://http.cat/404.jpg" }
-];
-const LOCK_WINDOW = 22;      // how close to count as “near”
-const JUMP_DWELL_MS = 2000;  // linger time before jump prompt
-const GHOST_MAX = 0.82;      // ghost preview max opacity
+(() => {
+  // ------------- Canvas setup -------------
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d', { alpha:false, desynchronized:true });
+  const captionEl = document.getElementById('caption');
+  const ccbgEl = document.getElementById('ccbg');
+  const sigEl = document.getElementById('sig');
+  const modeEl = document.getElementById('mode');
+  const powerBtn = document.getElementById('power');
+  const muteBtn  = document.getElementById('mute');
+  const userLine = document.getElementById('userLine');
+  const sendBtn  = document.getElementById('send');
 
-/* ======= DOM refs ======= */
-const tv = document.getElementById('tv');
-const sl = document.getElementById('scanlines');
-const ghost = document.getElementById('ghost');
-const stage = document.getElementById('stage');
-const led = document.getElementById('lockLed');
-const freqEl = document.getElementById('freq');
-const nearMsg = document.getElementById('nearMsg');
-const dial = document.getElementById('dial');
-const toast = document.getElementById('toast');
-const hiss = document.getElementById('hiss');
-const lockTone = document.getElementById('lockTone');
-const audioBtn = document.getElementById('audioBtn');
-const luckyBtn = document.getElementById('luckyBtn');
+  let W=0, H=0, running=false, ghostOn=false, lastGhost=0, signal=0.18;
 
-function sizeCanvases(){
-  tv.width = stage.clientWidth;   tv.height = stage.clientHeight;
-  sl.width = stage.clientWidth;   sl.height = stage.clientHeight;
-}
-sizeCanvases(); addEventListener('resize', sizeCanvases);
-
-const ctx = tv.getContext('2d');
-const sctx = sl.getContext('2d');
-
-/* ======= Scanlines ======= */
-function drawScanlines(){
-  sctx.clearRect(0,0,sl.width,sl.height);
-  sctx.globalAlpha = .55;
-  for (let y=0; y<sl.height; y+=2){
-    sctx.fillStyle = "rgba(0,0,0,.35)";
-    sctx.fillRect(0,y,sl.width,1);
+  function resize(){
+    const rect = canvas.getBoundingClientRect();
+    W = canvas.width  = Math.floor(rect.width  * (window.devicePixelRatio||1));
+    H = canvas.height = Math.floor(rect.height * (window.devicePixelRatio||1));
   }
-  sctx.globalAlpha = 1;
-}
-drawScanlines();
+  window.addEventListener('resize', resize, {passive:true});
+  resize();
 
-/* ======= Render static + effects ======= */
-let t = 0;
-function render(){
-  t += 1;
-  const w = tv.width, h = tv.height;
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
+  // ------------- Caption pool -------------
+  const baseLines = [
+    "[door creaks] someone says nothing, the crowd laughs anyway",
+    "…did the punchline just pass through us?",
+    "mic: *hiss* audience: *imagines joke*",
+    "applause (source unknown) [laughter echoes]",
+    "—why did the scene change? (static answers)",
+    "off-screen: “that’s not a bug, that’s timing”",
+    "caption lost, please invent your own",
+    "the loop was the punchline all along",
+    "cut to: the same moment, somehow new"
+  ];
+  const userLines = [];
+  sendBtn.onclick = () => {
+    const t = userLine.value.trim();
+    if (!t) return;
+    userLines.push(t);
+    userLine.value = "";
+    flashPill("Submitted");
+  };
 
-  const f = +dial.value;
-  const ch = nearestChannel(f);
-  const dist = ch ? Math.abs(f - ch.center) : 9999;
-  const near = dist < LOCK_WINDOW;
-  const clarity = near ? Math.max(0, 1 - (dist/LOCK_WINDOW)) : 0; // 0..1
-
-  // base noise with slight black/white balance drift
-  const bwBias = .5 + (Math.sin(t*0.007)+1)*0.25; // oscillates mix
-  for (let i=0;i<d.length;i+=4){
-    const n = Math.random();
-    const shade = n < bwBias ? (200 + Math.random()*55) : (Math.random()*55);
-    // chroma drift
-    d[i  ] = shade + (Math.random()*18 - 9);
-    d[i+1] = shade + (Math.random()*12 - 6);
-    d[i+2] = shade + (Math.random()*22 - 11);
-    d[i+3] = 255;
+  function pickCaption(){
+    const pool = Math.random()<0.5 && userLines.length ? userLines : baseLines;
+    return pool[Math.floor(Math.random()*pool.length)];
   }
 
-  // add vertical tear / roll occasionally
-  if (Math.random() < 0.015){
-    const yShift = (Math.random()<.5?-1:1) * Math.floor(h*0.02);
-    ctx.putImageData(img, 0, yShift);
-  } else {
-    ctx.putImageData(img, 0, 0);
-  }
-
-  // vignette/bloom
-  const grd = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.1, w/2,h/2,Math.min(w,h)*.8);
-  grd.addColorStop(0, "rgba(0,0,0,0)");
-  grd.addColorStop(1, "rgba(0,0,0,.45)");
-  ctx.fillStyle = grd; ctx.fillRect(0,0,w,h);
-
-  // clarity makes static “thin”
-  if (clarity>0){
-    ctx.fillStyle = `rgba(0,0,0,${clarity*.35})`;
-    ctx.fillRect(0,0,w,h);
-  }
-
-  // ghost preview
-  if (near && ch.preview){
-    if (ghost.dataset.src !== ch.preview){
-      ghost.style.opacity = 0;
-      ghost.style.backgroundImage = `url("${ch.preview}")`;
-      ghost.dataset.src = ch.preview;
+  // ------------- Ghost pattern helpers -------------
+  function drawGhost(t){
+    // Soft “almost-image”: bands + warped shapes + chroma offset
+    // 1) faint background bands
+    const bands = 6 + Math.floor(Math.random()*6);
+    for(let i=0;i<bands;i++){
+      const y = Math.floor((i+Math.random())/bands*H);
+      const h = Math.floor((H/bands)*(.35 + Math.random()*0.9));
+      const g = ctx.createLinearGradient(0,y,0,y+h);
+      const op = 0.03 + Math.random()*0.07;
+      g.addColorStop(0, `rgba(160,200,255,${op})`);
+      g.addColorStop(1, `rgba(80,120,200,${op*0.4})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0,y,W,h);
     }
-    ghost.style.opacity = Math.min(GHOST_MAX, clarity*GHOST_MAX);
-    led.classList.toggle('lock', clarity>.8);
-    nearMsg.textContent = `${ch.name}`;
-  } else {
-    ghost.style.opacity = 0;
-    led.classList.remove('lock');
-    nearMsg.textContent = "";
+    // 2) warped blob
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(120,180,255,0.08)';
+    ctx.beginPath();
+    const cx = W*(.25+.5*Math.random());
+    const cy = H*(.25+.5*Math.random());
+    const rx = 120 + Math.random()*220;
+    const ry = 60  + Math.random()*150;
+    for(let a=0;a<Math.PI*2;a+=Math.PI/12){
+      const nx = cx + Math.cos(a)*(rx*(0.7+Math.random()*0.6));
+      const ny = cy + Math.sin(a)*(ry*(0.7+Math.random()*0.6));
+      a===0?ctx.moveTo(nx,ny):ctx.lineTo(nx,ny);
+    }
+    ctx.closePath(); ctx.fill();
+    // 3) chroma split
+    const img = ctx.getImageData(0,0,W,H);
+    const off = (Math.random()<0.5?1:-1) * Math.floor(2+Math.random()*4);
+    ctx.putImageData(img, off, 0);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  // freq readout
-  freqEl.textContent = (f/10).toFixed(1);
+  // ------------- Static renderer -------------
+  let frame=0; 
+  function render(){
+    if(!running){ requestAnimationFrame(render); return; }
+    frame++;
+    // base noise level modulated by "signal"
+    const img = ctx.createImageData(W, H);
+    const data = img.data;
+    // Slight line hum + vignetting for analog feel
+    const vCenter = H/2;
+    for (let y=0; y<H; y++){
+      const lineHum = 0.7 + 0.3*Math.sin((y/3 + frame*0.6)*0.07);
+      const vignette = 0.7 + 0.3*(1 - Math.pow((y-vCenter)/vCenter, 2));
+      for (let x=0; x<W; x++){
+        const i = (y*W + x)*4;
+        // Noise mixed with pseudo-shapes via signal
+        const n = Math.random();
+        const gray = Math.floor(255 * (0.35 + 0.65*n)* lineHum * vignette);
+        // subtle horizontal smear
+        const smear = Math.random()<0.04 ? 18 : 0;
+        data[i]   = gray;       // R
+        data[i+1] = gray - smear; // G
+        data[i+2] = gray - smear*2; // B
+        data[i+3] = 255;
+      }
+    }
+    ctx.putImageData(img,0,0);
 
-  requestAnimationFrame(render);
-}
+    // “Signal magnetism”: when ghost on, overlay faint patterns
+    const now = performance.now();
+    if (ghostOn && now - lastGhost < 320){
+      drawGhost(now);
+    }
+    // Random micro-roll/tear
+    if (Math.random() < 0.02){
+      const h = Math.floor(H*(0.05+Math.random()*0.15));
+      const y = Math.floor(Math.random()*(H-h));
+      const strip = ctx.getImageData(0,y,W,h);
+      const dx = (Math.random()<0.5?-1:1)*Math.floor(8+Math.random()*24);
+      ctx.putImageData(strip, dx, y);
+    }
 
-/* ======= Helpers ======= */
-function nearestChannel(f){
-  let best=null, bd=1e9;
-  for (const c of CHANNELS){
-    const d = Math.abs(f - c.center);
-    if (d < bd){ bd=d; best=c; }
+    requestAnimationFrame(render);
   }
-  return best;
-}
 
-let audioOn = false;
-audioBtn.addEventListener('click', async ()=>{
-  try{
-    if (!audioOn){
-      hiss.volume = 0.4; lockTone.volume = 0;
-      await hiss.play();
-      audioOn = true; audioBtn.textContent = "⏸ audio";
-      showToast("audio on");
+  // ------------- Ghost/caption scheduler -------------
+  function scheduleGhost(){
+    if(!running) return;
+    const interval = 1500 + Math.random()*2000; // every ~1.5–3.5s
+    setTimeout(()=>{
+      if(!running) return;
+      ghostOn = true; lastGhost = performance.now();
+      modeEl.textContent = "Ghost: on";
+      // trigger caption flicker (50% chance)
+      if(Math.random()<0.6) showCaption(pickCaption());
+      // play a tuning chirp
+      chirp();
+      // ghost lasts a short burst
+      setTimeout(()=>{
+        ghostOn=false; modeEl.textContent = "Ghost: off";
+      }, 220 + Math.random()*220);
+      scheduleGhost();
+    }, interval);
+  }
+
+  function showCaption(text){
+    captionEl.textContent = text;
+    ccbgEl.style.display = 'block';
+    captionEl.classList.add('show');
+    setTimeout(()=>{
+      captionEl.classList.remove('show');
+      setTimeout(()=>{ ccbgEl.style.display = 'none'; }, 220);
+    }, 900 + Math.random()*1400);
+  }
+
+  // ------------- UI helpers -------------
+  function flashPill(msg){
+    sigEl.textContent = msg;
+    setTimeout(()=>{ sigEl.textContent = "Signal: "+Math.round(signal*100)+"%"; }, 1200);
+  }
+
+  // ------------- Audio (WebAudio) -------------
+  let AC=null, noiseNode=null, mainGain=null, osc=null, oscGain=null, muted=true, audioReady=false;
+
+  function initAudio(){
+    if (audioReady) return;
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    mainGain = AC.createGain(); mainGain.gain.value = 0.0; // start silent until user unmutes
+    mainGain.connect(AC.destination);
+
+    // Pink-ish noise via ScriptProcessor (widely supported)
+    const bufSize = 2048;
+    const sp = AC.createScriptProcessor(bufSize, 1, 1);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0; // pink filter
+    sp.onaudioprocess = e => {
+      const out = e.outputBuffer.getChannelData(0);
+      for(let i=0;i<out.length;i++){
+        const white = Math.random()*2-1;
+        b0 = 0.99886*b0 + white*0.0555179;
+        b1 = 0.99332*b1 + white*0.0750759;
+        b2 = 0.96900*b2 + white*0.1538520;
+        b3 = 0.86650*b3 + white*0.3104856;
+        b4 = 0.55000*b4 + white*0.5329522;
+        b5 = -0.7616*b5 - white*0.0168980;
+        let pink = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white*0.5362;
+        b6 = white*0.115926;
+        // gate by signal to feel “stronger” when ghosts happen
+        out[i] = pink * (0.11 + 0.28*signal) * (muted?0:1);
+      }
+    };
+    sp.connect(mainGain);
+    noiseNode = sp;
+
+    // Tuning chirp osc
+    osc = AC.createOscillator();
+    oscGain = AC.createGain();
+    oscGain.gain.value = 0.0;
+    osc.type = 'triangle';
+    osc.connect(oscGain); oscGain.connect(mainGain);
+    osc.start();
+
+    audioReady = true;
+  }
+
+  function chirp(){
+    if (!audioReady || muted) return;
+    const t = AC.currentTime;
+    const start = 200 + Math.random()*180;
+    const end   = 650 + Math.random()*500;
+    osc.frequency.cancelScheduledValues(t);
+    osc.frequency.setValueAtTime(start, t);
+    osc.frequency.exponentialRampToValueAtTime(end, t+0.12);
+    oscGain.gain.cancelScheduledValues(t);
+    oscGain.gain.setValueAtTime(0.0, t);
+    oscGain.gain.linearRampToValueAtTime(0.15, t+0.03);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+  }
+
+  // ------------- Controls -------------
+  powerBtn.onclick = async () => {
+    running = !running;
+    if (running){
+      powerBtn.textContent = "⏸ Pause Broadcast";
+      if (!audioReady) initAudio();
+      if (AC && AC.state === 'suspended') await AC.resume();
+      scheduleGhost();
+      render();
     } else {
-      hiss.pause(); lockTone.pause();
-      audioOn = false; audioBtn.textContent = "▶ audio";
-      showToast("audio off");
+      powerBtn.textContent = "▶ Start Broadcast";
     }
-  }catch(e){ showToast("tap again to allow audio"); }
-});
+  };
 
-dial.addEventListener('input', onTune);
-dial.addEventListener('change', onTune);
+  muteBtn.onclick = async () => {
+    if (!audioReady) initAudio();
+    if (AC && AC.state === 'suspended') await AC.resume();
+    muted = !muted;
+    mainGain.gain.linearRampToValueAtTime(muted?0.0:0.5, AC.currentTime+0.05);
+    muteBtn.textContent = muted ? "🔈 Audio" : "🔊 Audio";
+    flashPill(muted?"Muted":"Signal: "+Math.round(signal*100)+"%");
+  };
 
-let dwellTimer = null;
-function onTune(){
-  const f = +dial.value;
-  const ch = nearestChannel(f);
-  const dist = Math.abs(f - ch.center);
-  const near = dist < LOCK_WINDOW;
-
-  // audio mix
-  if (audioOn){
-    const clarity = near ? Math.max(0, 1 - (dist/LOCK_WINDOW)) : 0;
-    hiss.volume = 0.6*(1-clarity);
-    lockTone.volume = 0.25*clarity;
-    if (clarity>0 && lockTone.paused) lockTone.play().catch(()=>{});
-    if (clarity===0 && !lockTone.paused) { lockTone.pause(); lockTone.currentTime=0; }
-  }
-
-  // dwell logic
-  if (near){
-    if (dwellTimer) clearTimeout(dwellTimer);
-    dwellTimer = setTimeout(()=>{
-      confirmJump(ch);
-    }, JUMP_DWELL_MS);
-  } else {
-    if (dwellTimer) { clearTimeout(dwellTimer); dwellTimer=null; }
-  }
-}
-
-function confirmJump(ch){
-  if (!ch) return;
-  const ok = confirm(`Signal lock: ${ch.name}\nOpen this channel?`);
-  if (ok) window.open(ch.url, '_blank','noopener');
-}
-
-luckyBtn.addEventListener('click', ()=>{
-  const ch = CHANNELS[Math.floor(Math.random()*CHANNELS.length)];
-  dial.value = ch.center;
-  onTune();
-  showToast(`tuned to ${ch.name}`);
-});
-
-/* ======= Boot ======= */
-function showToast(msg){
-  toast.textContent = msg;
-  toast.classList.add('show');
-  setTimeout(()=>toast.classList.remove('show'), 1500);
-}
-
-// initial canvas sizes & kick
-render();
-onTune();
+  // start with a tiny idle render so there’s something on screen
+  render();
+})();
 </script>
 </body>
 </html>
