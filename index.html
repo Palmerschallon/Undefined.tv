@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UNDEFINED — the sitcom that runs forever</title>
+  <meta name="description" content="A looping meta-sitcom that writes itself. Start the rerun.">
+
+  <!-- Open Graph / X -->
+  <meta property="og:title" content="UNDEFINED — the sitcom that runs forever">
+  <meta property="og:description" content="A looping meta-sitcom that writes itself. Tune the stage, roll the laugh track, and add a line.">
+  <!-- Tiny inline SVG as a default OG image (replace with an absolute URL when you have one) -->
+  <meta property="og:image" content="data:image/svg+xml;utf8,
+  %3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'%3E
+    %3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E
+      %3Cstop stop-color='%230a0b0f'/%3E%3Cstop offset='1' stop-color='%23141927'/%3E
+    %3C/linearGradient%3E%3C/defs%3E
+    %3Crect fill='url(%23g)' width='1200' height='630'/%3E
+    %3Crect x='140' y='90' width='920' height='450' rx='18' fill='%230f1117' stroke='%23252a36'/%3E
+    %3Ctext x='600' y='250' fill='%23e9e9ee' font-family='monospace' font-size='64' text-anchor='middle'%3EUNDEFINED%3C/text%3E
+    %3Ctext x='600' y='320' fill='%239fa4b2' font-family='monospace' font-size='28' text-anchor='middle'%3Ethe sitcom that runs forever%3C/text%3E
+    %3Ctext x='600' y='380' fill='%2300ff88' font-family='monospace' font-size='22' text-anchor='middle'%3Epilot: a show that exists even without content%3C/text%3E
+  %3C/svg%3E" />
+  <meta name="twitter:card" content="summary_large_image">
+
+  <style>
+    :root{
+      --bg:#0a0b0f; --panel:#0f1117; --ink:#e9e9ee; --muted:#9fa4b2; --edge:#252a36;
+      --accent:#00ff88; --warn:#ff6b6b; --gold:#ffd93d; --static:#bfc3cf;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 600px at 70% -10%, #141927 0%, var(--bg) 60%);
+         color:var(--ink); font:15px/1.45 ui-sans-serif,system-ui,Segoe UI,Inter,Arial}
+    a{color:var(--accent); text-decoration:none} a:hover{text-decoration:underline}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .crt{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px}
+    .bezel{border:1px solid #1a1f2b;border-radius:12px;padding:10px;background:#0c0e14;
+           box-shadow:inset 0 0 0 1px #10131a, 0 12px 30px rgba(0,0,0,.35)}
+    .stage{position:relative;aspect-ratio:16/9;background:#0b0d13;border:1px solid #1b2030;border-radius:8px;
+           overflow:hidden}
+    /* Analog scan + vignette */
+    .stage::before{content:"";position:absolute;inset:0;background:
+      linear-gradient(to bottom, rgba(255,255,255,.04), rgba(0,0,0,.1) 50%, rgba(255,255,255,.03) 100%),
+      radial-gradient(120% 80% at 50% 10%, rgba(255,255,255,.03), transparent 60%);
+      mix-blend-mode:overlay;pointer-events:none}
+    .tray{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px;align-items:center}
+    .left{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{padding:8px 12px;border:1px solid var(--edge);border-radius:8px;background:#121421;color:var(--ink);cursor:pointer}
+    .btn:hover{background:#171a28}
+    .btn.ghost{background:transparent}
+    .small{font-size:12px;color:var(--muted)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+    .card{background:rgba(255,255,255,0.02);border:1px solid var(--edge);border-radius:12px;padding:12px}
+    .bar{height:6px;background:#141723;border-radius:999px;overflow:hidden}
+    .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));width:0%}
+    .led{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#203;}
+    .led.on{background:var(--accent);box-shadow:0 0 10px rgba(0,255,136,.6)}
+    /* Stage layers */
+    canvas{display:block;width:100%;height:100%}
+    .stage-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .titlecard{font:700 42px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#e9e9ee;
+               text-shadow:0 2px 0 #000}
+    .subtitle{margin-top:8px;color:var(--muted);font-size:14px;text-align:center}
+    .scene-line{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(0,0,0,.45);
+                border:1px solid #1d2030;border-radius:8px;padding:10px 12px;font:14px ui-monospace,Menlo,Consolas}
+    .scene-line .who{color:var(--gold);font-weight:700;margin-right:6px}
+    .ticker{font:12px ui-monospace,Menlo,Consolas;color:var(--muted)}
+    .adbreak{position:absolute;inset:auto 14px 14px 14px;background:#0e1118;border:1px dashed #2a3042;border-radius:10px;
+             padding:12px;color:#b9bed0;font:12px/1.35 ui-monospace,Menlo;display:none}
+    .adbreak .tag{color:var(--accent);font-weight:700}
+    .artifact{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .artifact .chip{padding:6px 8px;border:1px solid #2a3042;border-radius:8px;background:#0d1017;cursor:pointer}
+    .artifact .chip:hover{background:#121729}
+    /* Controls below */
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+    @media (max-width:900px){ .row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="crt">
+      <div class="bezel">
+        <!-- STAGE -->
+        <div class="stage" id="stage">
+          <canvas id="static"></canvas>
+          <div class="stage-overlay" id="titleLayer">
+            <div>
+              <div class="titlecard">UNDEFINED</div>
+              <div class="subtitle">a show that runs without content (until it has some)</div>
+            </div>
+          </div>
+          <div class="scene-line" id="sceneLine" hidden>
+            <span class="who" id="sceneWho"></span><span id="sceneText"></span>
+          </div>
+          <div class="adbreak" id="adBreak">
+            <div class="tag">AD BREAK</div>
+            <div style="margin-top:6px">Our sponsor regrets to inform you that this slot is currently unoccupied. Consider this a wink from the void.</div>
+            <div class="artifact">
+              <button class="chip" id="makePoster">Generate poster</button>
+              <button class="chip" id="savePoster">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSPORT -->
+        <div class="tray">
+          <div class="left">
+            <button class="btn" id="btnPlay">Start rerun</button>
+            <button class="btn ghost" id="btnNext">Next beat</button>
+            <button class="btn ghost" id="btnLaugh">Laugh track</button>
+            <span class="ticker"><span class="led" id="led"></span><span id="ticker">standby</span></span>
+          </div>
+          <div>
+            <span class="small">Episode</span>
+            <div class="bar" style="width:220px"><i id="progress"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOWER ROW -->
+      <div class="row">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Pilot scaffolding</strong>
+            <span class="small">content-light mode</span>
+          </div>
+          <p class="small" style="margin-top:8px">
+            This page performs the idea of a sitcom even when there’s no real footage yet. It cycles a stage,
+            static, beats, and “ad breaks”. When you have real scripts, voices, or video, drop them into the
+            hooks noted in code comments and the loop will start using them automatically.
+          </p>
+          <div class="controls" style="margin-top:8px">
+            <input id="suggest" class="mono" placeholder="Suggest a line (stored locally)" style="flex:1;padding:8px;background:#0e1118;border:1px solid #2a3042;border-radius:8px;color:var(--ink)">
+            <button class="btn" id="btnAdd">Add line</button>
+            <button class="btn ghost" id="btnClear">Clear local lines</button>
+          </div>
+          <p class="small" style="margin-top:8px">Your suggestions are saved to your browser and may reappear as future lines on refresh.</p>
+        </div>
+
+        <div class="card">
+          <strong>Integration roadmap</strong>
+          <div class="kv small" style="margin-top:8px">
+            <div>Audio</div><div>Replace <span class="mono">/sfx/laugh.mp3</span> placeholder with your own. Autoplay is user-gesture gated.</div>
+            <div>Scenes</div><div>Swap <span class="mono">SCENES</span> with real writers’ room JSON or API when ready.</div>
+            <div>Artifacts</div><div>Poster generator currently procedural (Canvas). Swap with uploaded art/NFT mints later.</div>
+            <div>OG Image</div><div>Replace inline OG SVG with an absolute <span class="mono">https://…/og.png</span> when you host one.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* -------------------------
+   UNDEFINED: Minimal Loop
+   -------------------------
+   This file gives you a working “show without content”.
+   Where to extend:
+   - SCENES: seed with real lines
+   - playLaugh(): point to your real laugh track file(s)
+   - triggerAdBreak(): inject sponsor copy/artifacts
+   - makePoster(): swap procedural with real posters
+*/
+
+// ------- Seed “writers’ room” (safe defaults if you have no content yet)
+const CHARACTERS = [
+  { who: "Paradox Mime",    style: "who-mime" },
+  { who: "Quantum Heckler", style: "who-heckler" },
+  { who: "Punchcard Prophet", style: "who-prophet" }
+];
+
+const SCENES = [
+  { who: "Paradox Mime", text: "…mimes an invisible exit, then re-enters through the punchline." },
+  { who: "Quantum Heckler", text: "You dropped a variable. The laugh, fortunately, still compiles." },
+  { who: "Punchcard Prophet", text: "I tore line 42. The bit that escaped became the plot." },
+  { who: "Paradox Mime", text: "The setup is a box. The joke is a hinge." },
+  { who: "Quantum Heckler", text: "Try-catch your timing. You’re off by one beat." }
+];
+
+// ------- Local suggestion loopback (content-light persistence)
+function loadLocalLines() {
+  try { return JSON.parse(localStorage.getItem("undefined_lines") || "[]"); }
+  catch { return []; }
+}
+function saveLocalLines(lines) { localStorage.setItem("undefined_lines", JSON.stringify(lines)); }
+
+let LOCAL_LINES = loadLocalLines();
+
+// ------- Elements
+const canvas = document.getElementById("static");
+const ctx = canvas.getContext("2d",{alpha:false});
+const stageEl = document.getElementById("stage");
+const titleLayer = document.getElementById("titleLayer");
+const lineEl = document.getElementById("sceneLine");
+const whoEl  = document.getElementById("sceneWho");
+const textEl = document.getElementById("sceneText");
+const adEl   = document.getElementById("adBreak");
+const led    = document.getElementById("led");
+const ticker = document.getElementById("ticker");
+const progress = document.getElementById("progress");
+const btnPlay = document.getElementById("btnPlay");
+const btnNext = document.getElementById("btnNext");
+const btnLaugh= document.getElementById("btnLaugh");
+const btnAdd  = document.getElementById("btnAdd");
+const btnClear= document.getElementById("btnClear");
+const input   = document.getElementById("suggest");
+const makePosterBtn = document.getElementById("makePoster");
+const savePosterBtn = document.getElementById("savePoster");
+
+// ------- Static CRT generator (analog-feeling noise)
+let rafId, running=false, t=0, beat=0;
+function resizeCanvas() {
+  const r = stageEl.getBoundingClientRect();
+  canvas.width = Math.floor(r.width);
+  canvas.height= Math.floor(r.height);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function drawStatic(strength=1){
+  const {width:w, height:h} = canvas;
+  const img = ctx.createImageData(w, h);
+  for (let i=0;i<img.data.length;i+=4){
+    // Flicker density; strength controls black/white ratio
+    const n = Math.random();
+    const v = n < 0.5*strength ? 18 + Math.random()*24 : 220 - Math.random()*40;
+    img.data[i]=img.data[i+1]=img.data[i+2]=v;
+    img.data[i+3]=255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function animateStatic() {
+  if (!running) return;
+  drawStatic(0.85 + 0.1*Math.sin(t*0.05));
+  t++;
+  rafId = requestAnimationFrame(animateStatic);
+}
+
+// ------- Scene engine
+function pickLine() {
+  // 1) local suggestions get a chance
+  if (LOCAL_LINES.length && Math.random()<0.4) {
+    const s = LOCAL_LINES[Math.floor(Math.random()*LOCAL_LINES.length)];
+    return { who: "Audience", text: s };
+  }
+  // 2) scripted seeds
+  return SCENES[Math.floor(Math.random()*SCENES.length)];
+}
+
+function showLine(lineObj) {
+  titleLayer.style.display = "none";
+  adEl.style.display = "none";
+  lineEl.hidden = false;
+
+  whoEl.textContent  = lineObj.who + ":";
+  textEl.textContent = " " + lineObj.text;
+
+  ticker.textContent = "scene";
+  led.classList.add("on");
+  setTimeout(()=>led.classList.remove("on"), 400);
+}
+
+function triggerAdBreak() {
+  lineEl.hidden = true;
+  adEl.style.display = "block";
+  ticker.textContent = "ad break";
+}
+
+function stepBeat() {
+  beat = (beat+1) % 8; // cycles a small episode bar
+  progress.style.width = ((beat+1)/8*100) + "%";
+
+  // Structure: title → scene → scene → ad → scene → scene → ad → title (loop)
+  const phase = beat % 8;
+  if (phase === 0) {
+    titleLayer.style.display = "flex";
+    adEl.style.display = "none";
+    lineEl.hidden = true;
+    ticker.textContent = "title";
+  } else if (phase === 3 || phase === 6) {
+    triggerAdBreak();
+  } else {
+    showLine(pickLine());
+  }
+}
+
+function startRerun() {
+  if (running) return;
+  running = true;
+  btnPlay.textContent = "Pause rerun";
+  ticker.textContent = "rolling";
+  animateStatic();
+  // beat clock
+  clock = setInterval(stepBeat, 4000); // 4s per beat for now
+}
+function pauseRerun() {
+  running = false;
+  btnPlay.textContent = "Start rerun";
+  ticker.textContent = "standby";
+  cancelAnimationFrame(rafId);
+  clearInterval(clock);
+}
+let clock;
+
+// ------- Sound: user-gesture gated laugh-track
+let laugh;
+function ensureLaugh() {
+  if (laugh) return laugh;
+  // Minimal 0.3s burst via WebAudio (so you don't need an mp3 yet)
+  const AC = new (window.AudioContext||window.webkitAudioContext)();
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.type="square"; o.frequency.value=220;
+  const noise = AC.createBufferSource();
+  const buf = AC.createBuffer(1, AC.sampleRate*0.3, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*0.4;
+  noise.buffer = buf;
+  noise.connect(g); g.connect(AC.destination);
+  laugh = { AC, o, g, noise };
+  return laugh;
+}
+function playLaugh() {
+  const L = ensureLaugh();
+  // tiny fake “crowd swell”: noise burst with quick envelope
+  L.g.gain.cancelScheduledValues(0);
+  L.g.gain.setValueAtTime(0, L.AC.currentTime);
+  L.g.gain.linearRampToValueAtTime(0.6, L.AC.currentTime+0.02);
+  L.g.gain.exponentialRampToValueAtTime(0.001, L.AC.currentTime+0.32);
+  L.noise.start();
+  setTimeout(()=>{ try{L.noise.stop()}catch{} }, 350);
+}
+
+// ------- Poster: procedural artifact (Canvas → data URL)
+let posterURL=null;
+function makePoster() {
+  const r = stageEl.getBoundingClientRect();
+  const w = 768, h = 768;
+  const c = document.createElement("canvas");
+  c.width=w; c.height=h;
+  const x = c.getContext("2d");
+  // background
+  const g = x.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,"#0b0d13"); g.addColorStop(1,"#161b2a");
+  x.fillStyle = g; x.fillRect(0,0,w,h);
+  // scanlines
+  x.globalAlpha = .08;
+  for(let i=0;i<h;i+=3){ x.fillStyle="#fff"; x.fillRect(0,i,w,1); }
+  x.globalAlpha = 1;
+  // title
+  x.fillStyle="#e9e9ee"; x.font="700 60px ui-monospace,Menlo,Consolas";
+  x.textAlign="center"; x.fillText("UNDEFINED", w/2, 140);
+  x.fillStyle="#9fa4b2"; x.font="20px ui-monospace,Menlo";
+  x.fillText("pilot artifact", w/2, 180);
+  // shapes
+  for(let i=0;i<60;i++){
+    const px=Math.random()*w, py=Math.random()*h;
+    const s=3+Math.random()*10;
+    x.fillStyle = Math.random()<.5 ? "#00ff88" : "#ffd93d";
+    x.globalAlpha = .14 + Math.random()*0.2;
+    x.fillRect(px,py,s,s);
+  }
+  x.globalAlpha=1;
+  // caption
+  x.fillStyle="#cdd1dd"; x.font="18px ui-monospace,Menlo";
+  x.fillText("a show that runs without content", w/2, h-60);
+  posterURL = c.toDataURL("image/png");
+  // show as ad creative
+  adEl.style.backgroundImage = `url(${posterURL})`;
+  adEl.style.backgroundSize="cover";
+  adEl.style.backgroundPosition="center";
+  adEl.style.borderStyle="solid";
+}
+function savePoster() {
+  if (!posterURL) { makePoster(); }
+  const a=document.createElement("a");
+  a.href=posterURL; a.download="undefined-poster.png";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ------- Wire UI
+btnPlay.addEventListener("click", ()=> running ? pauseRerun() : startRerun());
+btnNext.addEventListener("click", stepBeat);
+btnLaugh.addEventListener("click", playLaugh);
+btnAdd.addEventListener("click", ()=>{
+  const v = (input.value||"").trim();
+  if (!v) return;
+  LOCAL_LINES.push(v);
+  saveLocalLines(LOCAL_LINES);
+  input.value="";
+  ticker.textContent = "saved line";
+  led.classList.add("on"); setTimeout(()=>led.classList.remove("on"), 400);
+});
+btnClear.addEventListener("click", ()=>{
+  LOCAL_LINES = [];
+  saveLocalLines(LOCAL_LINES);
+  ticker.textContent = "cleared";
+});
+makePosterBtn.addEventListener("click", makePoster);
+savePosterBtn.addEventListener("click", savePoster);
+
+// ------- Boot with idle static
+drawStatic(0.9);
+ticker.textContent = "standby";
+</script>
+</body>
+</html>
